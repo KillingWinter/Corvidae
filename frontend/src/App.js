@@ -43,80 +43,186 @@ async function callClaude(prompt, maxTokens = 1400) {
 }
 
 // ─────────────  Decorative SVGs  ─────────────
-function CrowSVG({ size = 54, style = {} }) {
-  // Small stylised crow silhouette
+// Ink-drawn crow / raven skull — bone highlights, shadowed sockets,
+// inspired by gothic tattoo / bone-and-botanical illustration.
+function CrowSkull({ size = 90, style = {}, flip = false, tilt = 0 }) {
+  const bone   = "#d9cdb4";   // aged bone
+  const boneLo = "#8a7e66";   // shadow bone
+  const ink    = "#0a0b10";   // deep shadow
+  const stroke = "#1a1c24";
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 120 160"
       fill="none"
-      style={style}
+      style={{ ...style, transform: `${style.transform || ""} scaleX(${flip ? -1 : 1}) rotate(${tilt}deg)` }}
       aria-hidden="true"
     >
-      <g fill="#0f1218" stroke="#1f2430" strokeWidth="0.5">
-        {/* body */}
-        <path d="M14 40 C 10 33, 16 22, 28 22 C 36 22, 42 26, 46 28 L 56 26 L 50 32 C 52 36, 50 44, 42 46 L 34 46 C 28 48, 20 46, 18 44 Z" />
-        {/* head */}
-        <circle cx="26" cy="24" r="6" />
-        {/* beak */}
-        <path d="M22 23 L 14 22 L 22 26 Z" fill="#f59e0b" stroke="#c27803" />
-        {/* tail */}
-        <path d="M46 42 L 58 48 L 48 46 L 56 52 L 44 48 Z" />
-        {/* legs */}
-        <path d="M28 46 L 27 52 M 30 46 L 31 52" stroke="#1f2430" strokeWidth="1" fill="none" strokeLinecap="round" />
-        {/* wing detail */}
-        <path d="M24 30 C 30 28, 38 32, 42 38" stroke="#23293a" strokeWidth="0.8" fill="none" />
-      </g>
-      {/* eye */}
-      <circle cx="27.5" cy="23" r="0.9" fill="#f59e0b" />
-    </svg>
-  );
-}
-
-function Moon({ size = 28, phase = "full", style = {}, glow = "#e8d9a8" }) {
-  // phase: full | crescent | gibbous
-  const id = `moon-clip-${phase}-${Math.random().toString(36).slice(2, 7)}`;
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" style={style} aria-hidden="true">
       <defs>
-        <radialGradient id={`g-${id}`} cx="40%" cy="40%" r="60%">
-          <stop offset="0%" stopColor={glow} stopOpacity="0.95" />
-          <stop offset="70%" stopColor={glow} stopOpacity="0.55" />
-          <stop offset="100%" stopColor={glow} stopOpacity="0.2" />
+        <linearGradient id="boneGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stopColor={bone} />
+          <stop offset="55%" stopColor="#c3b593" />
+          <stop offset="100%" stopColor={boneLo} />
+        </linearGradient>
+        <radialGradient id="socket" cx="50%" cy="45%" r="60%">
+          <stop offset="0%"  stopColor={ink} stopOpacity="1" />
+          <stop offset="70%" stopColor={ink} stopOpacity="0.85" />
+          <stop offset="100%" stopColor={ink} stopOpacity="0.35" />
         </radialGradient>
       </defs>
-      {phase === "full" && (
-        <circle cx="20" cy="20" r="13" fill={`url(#g-${id})`} opacity="0.85" />
-      )}
-      {phase === "crescent" && (
-        <g>
-          <circle cx="20" cy="20" r="13" fill={glow} opacity="0.9" />
-          <circle cx="25" cy="18" r="12" fill="#0b0d12" />
-        </g>
-      )}
-      {phase === "gibbous" && (
-        <g>
-          <circle cx="20" cy="20" r="13" fill={glow} opacity="0.85" />
-          <circle cx="28" cy="20" r="9" fill="#0b0d12" opacity="0.7" />
-        </g>
-      )}
+      {/* Cranium — domed skull */}
+      <path
+        d="M60 12
+           C 32 12, 20 38, 24 62
+           C 26 76, 34 88, 46 94
+           L 52 100
+           L 60 142
+           L 68 100
+           L 74 94
+           C 86 88, 94 76, 96 62
+           C 100 38, 88 12, 60 12 Z"
+        fill="url(#boneGrad)"
+        stroke={stroke}
+        strokeWidth="1.2"
+      />
+      {/* Cranial suture line */}
+      <path d="M60 14 C 58 30, 62 50, 58 68" stroke={boneLo} strokeWidth="0.8" fill="none" opacity="0.55" />
+      {/* Eye socket (large, hollow) */}
+      <ellipse cx="48" cy="58" rx="14" ry="16" fill="url(#socket)" stroke={stroke} strokeWidth="1" />
+      <ellipse cx="48" cy="58" rx="10" ry="12" fill={ink} />
+      {/* tiny inner bone highlight */}
+      <path d="M42 50 Q 44 46 48 47" stroke={boneLo} strokeWidth="0.7" fill="none" opacity="0.7" />
+
+      {/* Beak — long, curved, predatory */}
+      <path
+        d="M52 88
+           C 54 104, 58 120, 60 140
+           L 62 140
+           C 72 128, 76 110, 72 92
+           L 60 86 Z"
+        fill="url(#boneGrad)"
+        stroke={stroke}
+        strokeWidth="1.2"
+      />
+      {/* beak ridge line */}
+      <path d="M60 88 L 60 138" stroke={boneLo} strokeWidth="0.8" opacity="0.6" />
+      {/* nostril slit */}
+      <path d="M58 96 C 60 98, 64 98, 66 96" stroke={ink} strokeWidth="1.2" fill="none" />
+      {/* tooth / curve under beak */}
+      <path d="M54 130 C 58 138, 62 138, 66 132" stroke={stroke} strokeWidth="0.8" fill="none" opacity="0.6" />
+
+      {/* cheek shadow */}
+      <path d="M38 78 C 42 84, 48 88, 54 88" stroke={boneLo} strokeWidth="0.8" fill="none" opacity="0.6" />
+      {/* little crack detail on forehead */}
+      <path d="M56 22 L 60 30 L 58 38" stroke={ink} strokeWidth="0.6" fill="none" opacity="0.55" />
+
+      {/* subtle side shadow */}
+      <path
+        d="M82 40 C 90 52, 92 70, 84 84"
+        stroke={boneLo}
+        strokeWidth="0.8"
+        fill="none"
+        opacity="0.5"
+      />
     </svg>
   );
 }
 
-function StarDust() {
-  // small sparkle dots
-  const stars = [
-    { x: 8, y: 12, s: 1.2, d: 0 },
-    { x: 22, y: 30, s: 1, d: 0.6 },
-    { x: 55, y: 8, s: 1.4, d: 1.2 },
-    { x: 78, y: 38, s: 1, d: 1.8 },
-    { x: 92, y: 18, s: 1.2, d: 0.4 },
-    { x: 40, y: 60, s: 0.9, d: 1.5 },
-    { x: 15, y: 72, s: 1.1, d: 0.9 },
-    { x: 68, y: 75, s: 1.3, d: 2.1 },
-    { x: 88, y: 62, s: 0.9, d: 1.1 },
+// Ink-drawn floral sprig with buds and trailing vines
+function FloralSprig({ size = 120, style = {}, flip = false, tilt = 0, accent = "#8b0f2c" }) {
+  const ink    = "#0a0b10";
+  const vine   = "#1a1d26";
+  const leaf   = "#2a2f3c";
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 160 160"
+      fill="none"
+      style={{ ...style, transform: `${style.transform || ""} scaleX(${flip ? -1 : 1}) rotate(${tilt}deg)` }}
+      aria-hidden="true"
+    >
+      {/* main curling stem */}
+      <path
+        d="M80 150
+           C 70 130, 60 112, 58 90
+           C 56 70, 64 52, 78 38
+           C 90 26, 104 22, 118 26"
+        stroke={vine}
+        strokeWidth="1.6"
+        fill="none"
+        strokeLinecap="round"
+      />
+      {/* secondary curl */}
+      <path
+        d="M80 150
+           C 88 132, 96 118, 102 100
+           C 108 86, 110 70, 102 56"
+        stroke={vine}
+        strokeWidth="1.3"
+        fill="none"
+        strokeLinecap="round"
+      />
+      {/* small whip tendrils */}
+      <path d="M58 90 C 48 86, 42 92, 40 100" stroke={vine} strokeWidth="1" fill="none" strokeLinecap="round"/>
+      <path d="M102 56 C 110 50, 118 54, 122 62" stroke={vine} strokeWidth="1" fill="none" strokeLinecap="round"/>
+      <path d="M78 38 C 70 30, 60 32, 56 40" stroke={vine} strokeWidth="1" fill="none" strokeLinecap="round"/>
+
+      {/* leaves */}
+      <path d="M62 110 Q 50 104, 48 92 Q 58 96, 64 104 Z" fill={leaf} stroke={vine} strokeWidth="0.6"/>
+      <path d="M92 70 Q 104 64, 112 72 Q 102 78, 94 78 Z" fill={leaf} stroke={vine} strokeWidth="0.6"/>
+      <path d="M74 52 Q 66 44, 58 48 Q 62 56, 72 58 Z" fill={leaf} stroke={vine} strokeWidth="0.6"/>
+
+      {/* dark blossom (five-petal) */}
+      <g transform="translate(110 32)">
+        <g fill={ink} stroke={vine} strokeWidth="0.6">
+          <ellipse cx="0"   cy="-8"  rx="5" ry="8" transform="rotate(0)" />
+          <ellipse cx="7"   cy="-2"  rx="5" ry="8" transform="rotate(72 7 -2)" />
+          <ellipse cx="4"   cy="7"   rx="5" ry="8" transform="rotate(144 4 7)" />
+          <ellipse cx="-4"  cy="7"   rx="5" ry="8" transform="rotate(216 -4 7)" />
+          <ellipse cx="-7"  cy="-2"  rx="5" ry="8" transform="rotate(288 -7 -2)" />
+        </g>
+        <circle r="2.4" fill={accent} opacity="0.9"/>
+      </g>
+
+      {/* smaller blossom */}
+      <g transform="translate(46 98)">
+        <g fill={ink} stroke={vine} strokeWidth="0.5">
+          <ellipse cx="0"  cy="-5" rx="3" ry="5" />
+          <ellipse cx="5"  cy="-1" rx="3" ry="5" transform="rotate(72 5 -1)"/>
+          <ellipse cx="3"  cy="5"  rx="3" ry="5" transform="rotate(144 3 5)"/>
+          <ellipse cx="-3" cy="5"  rx="3" ry="5" transform="rotate(216 -3 5)"/>
+          <ellipse cx="-5" cy="-1" rx="3" ry="5" transform="rotate(288 -5 -1)"/>
+        </g>
+        <circle r="1.6" fill={accent} opacity="0.8"/>
+      </g>
+
+      {/* small buds at the ends of tendrils */}
+      <circle cx="40" cy="100" r="1.8" fill={ink}/>
+      <circle cx="122" cy="62" r="1.8" fill={ink}/>
+      <circle cx="56" cy="40" r="1.8" fill={ink}/>
+
+      {/* tiny ink droplets */}
+      <circle cx="70" cy="140" r="1" fill={ink} opacity="0.7"/>
+      <circle cx="86" cy="144" r="0.8" fill={ink} opacity="0.6"/>
+    </svg>
+  );
+}
+
+function AshDust() {
+  // subtle floating ash/ember particles — replaces the "stars" for a darker, grittier vibe
+  const dots = [
+    { x: 8,  y: 12, s: 1.2, d: 0,   c: "#c3b593" },
+    { x: 22, y: 30, s: 1,   d: 0.6, c: "#8b0f2c" },
+    { x: 55, y: 8,  s: 1.4, d: 1.2, c: "#c3b593" },
+    { x: 78, y: 38, s: 1,   d: 1.8, c: "#c3b593" },
+    { x: 92, y: 18, s: 1.2, d: 0.4, c: "#8b0f2c" },
+    { x: 40, y: 62, s: 0.9, d: 1.5, c: "#c3b593" },
+    { x: 15, y: 72, s: 1.1, d: 0.9, c: "#c3b593" },
+    { x: 68, y: 75, s: 1.3, d: 2.1, c: "#8b0f2c" },
+    { x: 88, y: 62, s: 0.9, d: 1.1, c: "#c3b593" },
+    { x: 30, y: 88, s: 1,   d: 0.3, c: "#c3b593" },
   ];
   return (
     <svg
@@ -127,15 +233,15 @@ function StarDust() {
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
       aria-hidden="true"
     >
-      {stars.map((st, i) => (
+      {dots.map((st, i) => (
         <circle
           key={i}
           cx={st.x}
           cy={st.y}
-          r={st.s * 0.25}
-          fill="#e8d9a8"
-          opacity="0.6"
-          style={{ animation: `twinkle 3.2s ease-in-out ${st.d}s infinite` }}
+          r={st.s * 0.22}
+          fill={st.c}
+          opacity="0.55"
+          style={{ animation: `twinkle 3.6s ease-in-out ${st.d}s infinite` }}
         />
       ))}
     </svg>
@@ -351,32 +457,40 @@ Text:
         .mc:hover{border-color:rgba(255,255,255,0.2)!important}
       `}</style>
 
-      {/* Ambient gradient glows */}
+      {/* Ambient gradient glows — deep wine + bone vignettes */}
       <div style={{ position:"fixed",inset:0,pointerEvents:"none",zIndex:0,
-        background:"radial-gradient(ellipse 60% 40% at 15% 5%,rgba(167,139,250,0.07) 0%,transparent 55%),radial-gradient(ellipse 50% 35% at 85% 90%,rgba(6,182,212,0.05) 0%,transparent 55%),radial-gradient(ellipse 40% 30% at 70% 10%,rgba(232,217,168,0.04) 0%,transparent 60%)"}}/>
+        background:"radial-gradient(ellipse 60% 40% at 15% 5%,rgba(139,15,44,0.09) 0%,transparent 55%),radial-gradient(ellipse 50% 35% at 85% 90%,rgba(167,139,250,0.05) 0%,transparent 55%),radial-gradient(ellipse 40% 30% at 70% 10%,rgba(195,181,147,0.05) 0%,transparent 60%)"}}/>
 
-      {/* Starfield */}
-      <div style={{ position:"fixed", inset:0, zIndex:0, pointerEvents:"none", opacity:0.55 }}>
-        <StarDust/>
-      </div>
-
-      {/* Decorative moons scattered around the page */}
-      <div data-testid="moon-topleft" style={{ position:"fixed", top:"6%", left:"4%", zIndex:0, pointerEvents:"none", animation:"floatY 6s ease-in-out infinite" }}>
-        <Moon size={64} phase="full" glow="#f0e0b0"/>
-      </div>
-      <div data-testid="moon-topright" style={{ position:"fixed", top:"14%", right:"5%", zIndex:0, pointerEvents:"none", animation:"floatY 7.5s ease-in-out infinite" }}>
-        <Moon size={38} phase="crescent" glow="#e8d9a8"/>
-      </div>
-      <div data-testid="moon-midright" style={{ position:"fixed", top:"52%", right:"3%", zIndex:0, pointerEvents:"none", animation:"floatY 9s ease-in-out infinite" }}>
-        <Moon size={28} phase="gibbous" glow="#d8c690"/>
-      </div>
-      <div data-testid="moon-bottomleft" style={{ position:"fixed", bottom:"8%", left:"6%", zIndex:0, pointerEvents:"none", animation:"floatY 8s ease-in-out infinite" }}>
-        <Moon size={44} phase="crescent" glow="#e8d9a8"/>
+      {/* Ash / ember particles */}
+      <div style={{ position:"fixed", inset:0, zIndex:0, pointerEvents:"none", opacity:0.6 }}>
+        <AshDust/>
       </div>
 
-      {/* Perched crow (top-right of header area) */}
-      <div data-testid="crow" style={{ position:"fixed", top:"4%", right:"14%", zIndex:1, pointerEvents:"none", animation:"driftCrow 8s ease-in-out infinite", filter:"drop-shadow(0 4px 12px rgba(0,0,0,0.6))" }}>
-        <CrowSVG size={58}/>
+      {/* Decorative crow skulls + floral sprigs scattered around the page */}
+      <div data-testid="skull-topleft" style={{ position:"fixed", top:"3%", left:"2%", zIndex:0, pointerEvents:"none", animation:"floatY 8s ease-in-out infinite", filter:"drop-shadow(0 6px 18px rgba(0,0,0,0.55))" }}>
+        <CrowSkull size={130} tilt={-18}/>
+      </div>
+      <div data-testid="skull-topright" style={{ position:"fixed", top:"5%", right:"3%", zIndex:0, pointerEvents:"none", animation:"floatY 9s ease-in-out infinite", filter:"drop-shadow(0 6px 18px rgba(0,0,0,0.55))" }}>
+        <CrowSkull size={120} flip tilt={14}/>
+      </div>
+      <div data-testid="skull-midleft" style={{ position:"fixed", top:"48%", left:"1%", zIndex:0, pointerEvents:"none", animation:"floatY 11s ease-in-out infinite", filter:"drop-shadow(0 6px 18px rgba(0,0,0,0.55))" }}>
+        <CrowSkull size={90} tilt={-8}/>
+      </div>
+      <div data-testid="skull-bottomright" style={{ position:"fixed", bottom:"6%", right:"2%", zIndex:0, pointerEvents:"none", animation:"floatY 10s ease-in-out infinite", filter:"drop-shadow(0 6px 18px rgba(0,0,0,0.55))" }}>
+        <CrowSkull size={110} flip tilt={-10}/>
+      </div>
+
+      <div data-testid="sprig-topmid" style={{ position:"fixed", top:"-2%", left:"38%", zIndex:0, pointerEvents:"none", opacity:0.65, animation:"floatY 12s ease-in-out infinite" }}>
+        <FloralSprig size={220} tilt={180}/>
+      </div>
+      <div data-testid="sprig-midright" style={{ position:"fixed", top:"40%", right:"-2%", zIndex:0, pointerEvents:"none", opacity:0.55, animation:"floatY 9.5s ease-in-out infinite" }}>
+        <FloralSprig size={180} flip tilt={-20}/>
+      </div>
+      <div data-testid="sprig-bottomleft" style={{ position:"fixed", bottom:"-3%", left:"4%", zIndex:0, pointerEvents:"none", opacity:0.6, animation:"floatY 10.5s ease-in-out infinite" }}>
+        <FloralSprig size={200} tilt={-15}/>
+      </div>
+      <div data-testid="sprig-bottommid" style={{ position:"fixed", bottom:"-2%", left:"42%", zIndex:0, pointerEvents:"none", opacity:0.5, animation:"floatY 13s ease-in-out infinite" }}>
+        <FloralSprig size={160} flip tilt={10}/>
       </div>
 
       <div style={{ position:"relative", zIndex:2, maxWidth:820, margin:"0 auto", padding:"0 20px" }}>
@@ -387,14 +501,14 @@ Text:
             background:"rgba(167,139,250,0.08)", border:"1px solid rgba(167,139,250,0.2)",
             borderRadius:999, padding:"5px 16px" }}>
             <span style={{ width:6, height:6, borderRadius:"50%", background:"#a78bfa", display:"inline-block", animation:"pulse 2s infinite" }}/>
-            <span style={{ fontFamily:"'DM Mono',monospace", fontSize:11, color:"#a78bfa", letterSpacing:"0.12em", textTransform:"uppercase" }}>Nocturne · AI Writing Suite</span>
+            <span style={{ fontFamily:"'DM Mono',monospace", fontSize:11, color:"#c3b593", letterSpacing:"0.12em", textTransform:"uppercase" }}>Corvidae · AI Writing Suite</span>
           </div>
           <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:"clamp(34px,5.5vw,54px)",
             fontWeight:900, color:"#fff", margin:"0 0 10px", lineHeight:1.1, letterSpacing:"-0.02em" }}>
-            Write <em style={{ color:"#a78bfa", fontStyle:"italic" }}>Better.</em>
+            Write <em style={{ color:"#c3b593", fontStyle:"italic" }}>Better.</em>
           </h1>
           <p style={{ color:"rgba(255,255,255,0.4)", fontSize:15, margin:0, fontStyle:"italic" }}>
-            Analyze · Rewrite · Fix — under the watchful eye of the crow
+            Analyze · Rewrite · Fix — bone, bloom & ink
           </p>
         </div>
 
@@ -731,7 +845,7 @@ Text:
         {/* Footer */}
         <div style={{ textAlign:"center", marginTop:50, fontFamily:"'DM Mono',monospace",
           fontSize:10, color:"rgba(255,255,255,0.22)", letterSpacing:"0.15em", textTransform:"uppercase" }}>
-          ✦ Under the moonlit sky · powered by Claude ✦
+          ✦ Bone, bloom & ink · powered by Claude ✦
         </div>
       </div>
     </div>
