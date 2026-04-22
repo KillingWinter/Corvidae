@@ -1,46 +1,48 @@
-# Nocturne — AI Essay Checker
+# Corvidae Suite — Essay Checker + OriginScan
 
-## Original Problem Statement
-> "I have the code already so make it into a app"
-
-User provided a React component (essay checker with three tabs: Analyze, Rewrite & Spin, Grammar Fix) calling Anthropic directly from the frontend. Requested turn it into a real web app with a **dark theme featuring a small crow and moons**.
+## Problem Statement
+User provided two separate React apps ("essay checker" + "OriginScan AI detector") and wanted BOTH deployed as one site with a shared gothic bone/floral aesthetic. Both scripts originally called Anthropic directly from the frontend (exposed API key) — routed through a secure backend.
 
 ## Architecture
-- **Frontend**: React (CRA + craco), single `App.js` containing the full essay UI + decorative SVG crow and moons. Calls backend via `REACT_APP_BACKEND_URL`.
-- **Backend**: FastAPI, single endpoint `POST /api/llm/claude` that wraps `emergentintegrations.LlmChat` with `anthropic / claude-4-sonnet-20250514` using `EMERGENT_LLM_KEY`. Strips code fences before returning.
-- **DB**: MongoDB available but currently unused (no persistence required for MVP).
-- **LLM Key**: Emergent Universal Key (in `/app/backend/.env` as `EMERGENT_LLM_KEY`).
+- **Frontend**: React + react-router-dom
+  - `/` → `pages/EssayChecker.jsx` (Corvidae)
+  - `/scan` → `pages/OriginScan.jsx`
+  - Fixed `TopNav` component to switch between them
+- **Backend**: FastAPI single endpoint `POST /api/llm/claude` wrapping `emergentintegrations.LlmChat` with `anthropic/claude-4-sonnet-20250514` via `EMERGENT_LLM_KEY`.
+- **DB**: MongoDB available, unused (no persistence requirement yet).
 
-## User Personas
-1. Students drafting essays — need grade + category feedback.
-2. Writers / bloggers — want rewrites in different tones.
-3. Anyone needing a quick grammar/spell/punctuation check.
+## Features — Corvidae Essay Checker (`/`)
+- 3 tabs: Analyze, Rewrite & Spin, Grammar Fix
+- Analyze: overall score, grade, 5 category scores, strengths, areas-to-improve, best line
+- Rewrite: 7 modes + side-by-side + stats + use-rewritten shortcut
+- Grammar Fix: corrected text + typed diff list
+- Decor: bone crow skulls (4 corners), floral sprigs, ash/ember particles, wine+bone ambient glows
 
-## Core Requirements (Static)
-- Three tabs: Analyze, Rewrite & Spin, Grammar Fix.
-- Analyze → overall score, grade, reading level, 5 category scores, strengths, areas to improve, best line.
-- Rewrite → 7 modes (standard, formal, casual, creative, concise, expand, fluency) with side-by-side diff + stats.
-- Grammar Fix → corrected text + error-by-error diff (type-tagged: grammar/spelling/punctuation/style).
-- Dark theme with crow + moons decorative aesthetic.
+## Features — OriginScan AI Detector (`/scan`)
+- Paste text → forensic scan (min 25 words)
+- Verdict card (HUMAN → AI with color-graded probability + confidence)
+- Signal matrix (6 signals) + human-trait radar chart
+- Sentence-level heatmap with per-sentence probability on hover
+- Red flags + human signals + detected AI patterns
+- Writing fingerprint + humanization tips
+- Decor: 6 crow skulls scattered around viewport + **Rose + thorny-vine corner ornaments** (5-petal wine roses, dark leaves, ink thorns) wrapping all result boxes via `<FramedBox>`
+- Cyber grid background + animated teal/red glows
 
 ## Implemented (2026-01)
-- [x] Backend Claude proxy endpoint `/api/llm/claude`
-- [x] Frontend updated to call backend (API key no longer exposed)
-- [x] Dark theme with ambient gradients + starfield
-- [x] Decorative crow SVG (perched, gentle drift animation)
-- [x] 4 moons (full, crescent, gibbous, crescent) with floating animation
-- [x] All three tabs fully wired, results render correctly
-- [x] Word/char counters, copy buttons, reset, "use rewritten/corrected" shortcuts
-- [x] All interactive + key display elements have `data-testid`
-- [x] Automated tests passed: backend pytest (5/5), frontend E2E (all tabs + decor)
+- [x] `/api/llm/claude` backend endpoint (secure Claude proxy)
+- [x] EssayChecker with Corvidae bone/floral theme
+- [x] OriginScan code integrated via backend proxy
+- [x] Rose + thorny-vine corner SVGs on every result box
+- [x] BrowserRouter with TopNav nav between both apps
+- [x] Tests: backend 6/6 (incl. large 2200-token prompt), frontend Playwright end-to-end both routes
 
-## Backlog / Future
-- **P1**: Persist essay history to MongoDB + "Recent essays" sidebar.
-- **P1**: Export analysis as PDF / shareable image.
-- **P2**: File upload (.docx/.txt) instead of paste-only.
-- **P2**: Compare two essays side-by-side.
-- **P2**: Multiple languages (currently English only).
-- **P3**: Teacher mode (batch grade multiple essays, export CSV).
+## Backlog
+- **P1**: Persist OriginScan reports + history to MongoDB
+- **P1**: "Scan again on improved draft" — feed essay checker's rewritten output straight into OriginScan
+- **P2**: Export OriginScan report as PDF with decorative frame
+- **P2**: Batch scan mode (upload multiple `.txt`/`.docx` at once)
+- **P3**: Share-card PNG download (with decor) for either app
+- **P3**: Split OriginScan.jsx into per-component files (~730 lines right now)
 
 ## Enhancement Idea
-Add a **"Share my grade" card** (downloadable PNG with score + grade + crow-and-moon art) — students love sharing results, and each share is a free ad for the app 🪶
+Cross-link the two tools: after a Grammar-Fix or Rewrite in Corvidae, add a subtle "→ Verify Origin" button that sends the corrected text straight to OriginScan — users get a compelling one-two punch (improve + prove authenticity) which dramatically increases session time and shareability. 🪶🌹

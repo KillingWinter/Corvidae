@@ -559,7 +559,7 @@ Text to analyze:
           <div data-testid="scan-results" style={{ animation:"reveal 0.45s cubic-bezier(0.16,1,0.3,1) both" }}>
 
             {/* Verdict hero — with full rose corners */}
-            <FramedBox corners={["tl", "tr", "bl", "br"]} color={vc.color.startsWith("#ff") ? "#8b0f2c" : "#8b0f2c"} cornerSize={100}
+            <FramedBox corners={["tl", "tr", "bl", "br"]} color="#8b0f2c" cornerSize={100}
               style={{ background:vc.bg, border:`1px solid ${vc.border}`, borderRadius:4,
                 padding:"22px 26px", marginBottom:14, display:"flex", gap:22, alignItems:"center",
                 flexWrap:"wrap", boxShadow:`0 0 40px ${vc.color}14` }}>
