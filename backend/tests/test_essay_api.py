@@ -40,6 +40,34 @@ def test_claude_validation():
     assert r.status_code == 422
 
 
+def test_originscan_large_json():
+    """OriginScan uses max_tokens=2200 with a large JSON schema prompt."""
+    text = ("The quick brown fox jumps over the lazy dog repeatedly while "
+            "scientists in distant labs analyze patterns in language. Through "
+            "careful observation, they hope to distinguish authentic human "
+            "expression from machine-generated text. The challenge grows as "
+            "models improve, blurring lines between voice and algorithm. "
+            "Yet certain quirks remain: rhythm shifts, unexpected word choices, "
+            "small inconsistencies that hint at a human mind at work behind the keys.")
+    prompt = (
+        'Return ONLY valid JSON, no markdown: '
+        '{"ai_probability":<0-100>,"verdict":"HUMAN|MIXED|AI",'
+        '"confidence":<0-100>,"executive_summary":"<short>",'
+        '"signals":{"perplexity_score":<0-100>,"burstiness_score":<0-100>},'
+        '"red_flags":["a","b"],"human_signals":["c"],'
+        '"sentences":[{"text":"x","ai_probability":50,"reason":"y"}]}\n'
+        f'Text:"""{text}"""'
+    )
+    r = requests.post(f"{BASE_URL}/api/llm/claude",
+                      json={"prompt": prompt, "max_tokens": 2200}, timeout=TIMEOUT)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "text" in body and len(body["text"]) > 50
+    parsed = json.loads(body["text"])
+    assert "ai_probability" in parsed
+    assert "verdict" in parsed
+
+
 def test_analyze_essay_json():
     essay = ("Climate change is one of the most pressing issues of our time. "
              "It affects ecosystems, economies, and human health across the globe. "
